@@ -6,7 +6,7 @@ The demo runs on a fictional dental clinic. Names, prices and contact details ar
 
 ## What it does
 
-- **Answers from the business's information only.** It never invents prices, hours or availability. When something isn't covered it says so and offers to pass the question on.
+- **Answers from the business's information only.** For every factual answer the model must quote the sentence it used, and the code checks that sentence is really in the business's information. If it isn't, the visitor gets "I don't have details on that" and an offer to pass the question on.
 - **Collects leads in the conversation.** Name, email and what they need, plus phone and preferred times if offered. It asks for one or two details at a time, never a form.
 - **Asks before sending.** Details go to the team only after the visitor agrees. The server checks that name, email and request are all there and the email looks valid before anything is sent.
 - **Never books on its own.** It can't see the calendar, so it never says an appointment is confirmed. The team confirms by email.

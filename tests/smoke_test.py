@@ -7,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from agent.brain import LLMError, _parse, build_user_message  # noqa: E402
+from agent.brain import LLMError, TurnResult, _parse, build_user_message, keep_grounded  # noqa: E402
 from agent.config import get_settings  # noqa: E402
 from agent.knowledge import load_knowledge  # noqa: E402
 from agent.leads import build_payload, is_ready, missing_detail  # noqa: E402
@@ -55,6 +55,18 @@ try:
     check("invalid JSON is rejected", False)
 except LLMError:
     check("invalid JSON is rejected", True)
+
+INFO = "Q: What are your hours?\nA: We are open Monday to Friday, 9:00 am - 5:00 pm."
+
+
+def grounded(asks: bool, quote: str) -> str:
+    return keep_grounded(TurnResult("ANSWER", asks_for_fact=asks, source_quote=quote, no_details_reply="NO DETAILS"), INFO).reply
+
+
+check("answer with a real source is kept", grounded(True, "We are open Monday to Friday, 9:00 am – 5:00 pm.") == "ANSWER")
+check("answer without a source is replaced", grounded(True, "") == "NO DETAILS")
+check("answer with an invented source is replaced", grounded(True, "Free parking is available.") == "NO DETAILS")
+check("chat that asks no fact is left alone", grounded(False, "") == "ANSWER")
 
 from server import _typed_new_words  # noqa: E402
 
